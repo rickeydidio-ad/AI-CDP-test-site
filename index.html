@@ -26,70 +26,50 @@
     .subtitle {
       font-size: 0.75rem;
       color: #546e8a;
-      margin-bottom: 2.5rem;
+      margin-bottom: 2rem;
       letter-spacing: 0.05em;
     }
 
-    /* Write key input */
-    .config-bar {
+    /* Anonymous ID display */
+    .anon-bar {
       display: flex;
       align-items: center;
       gap: 0.75rem;
-      background: #111827;
-      border: 1px solid #1e2d42;
+      background: #0d1320;
+      border: 1px dashed #1e2d42;
       border-radius: 6px;
-      padding: 0.75rem 1rem;
+      padding: 0.6rem 1rem;
       margin-bottom: 2rem;
-      flex-wrap: wrap;
+      font-size: 0.72rem;
     }
 
-    .config-bar label {
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: #546e8a;
-      white-space: nowrap;
-    }
-
-    .config-bar input {
-      flex: 1;
-      min-width: 200px;
-      background: #0a0e17;
-      border: 1px solid #1e2d42;
-      border-radius: 4px;
-      padding: 0.5rem 0.75rem;
-      color: #52d6a8;
-      font-family: inherit;
-      font-size: 0.8rem;
-    }
-
-    .config-bar input:focus { outline: none; border-color: #52d6a8; }
-
-    .config-bar button {
-      background: #52d6a8;
-      color: #0a0e17;
-      border: none;
-      padding: 0.5rem 1rem;
-      border-radius: 4px;
-      font-family: inherit;
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      cursor: pointer;
-      transition: opacity 0.2s;
-    }
-
-    .config-bar button:hover { opacity: 0.85; }
+    .anon-bar label { color: #546e8a; white-space: nowrap; }
+    .anon-bar code { color: #eab308; word-break: break-all; }
 
     .status-dot {
       width: 8px; height: 8px;
       border-radius: 50%;
       background: #ff4757;
+      display: inline-block;
       transition: background 0.3s;
     }
 
     .status-dot.connected { background: #52d6a8; }
+
+    .copy-btn {
+      background: none;
+      border: 1px solid #1e2d42;
+      color: #546e8a;
+      padding: 0.3rem 0.6rem;
+      border-radius: 3px;
+      font-family: inherit;
+      font-size: 0.65rem;
+      cursor: pointer;
+      margin-left: auto;
+      white-space: nowrap;
+    }
+
+    .copy-btn:hover { border-color: #52d6a8; color: #52d6a8; }
 
     /* Event cards */
     .event-section {
@@ -147,17 +127,9 @@
       font-size: 0.75rem;
     }
 
-    .prop-key {
-      color: #7c93b0;
-      white-space: nowrap;
-    }
-
+    .prop-key { color: #7c93b0; white-space: nowrap; }
     .prop-key::after { content: ':'; }
-
-    .prop-val {
-      color: #eab308;
-      word-break: break-all;
-    }
+    .prop-val { color: #eab308; word-break: break-all; }
 
     .prop-type {
       margin-left: auto;
@@ -185,20 +157,9 @@
       transition: all 0.2s;
     }
 
-    .fire-btn:hover {
-      background: #52d6a8;
-      color: #0a0e17;
-    }
-
-    .fire-btn:disabled {
-      opacity: 0.3;
-      cursor: not-allowed;
-    }
-
-    .fire-btn:disabled:hover {
-      background: transparent;
-      color: #52d6a8;
-    }
+    .fire-btn:hover { background: #52d6a8; color: #0a0e17; }
+    .fire-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+    .fire-btn:disabled:hover { background: transparent; color: #52d6a8; }
 
     /* Log console */
     .log-section {
@@ -247,35 +208,6 @@
     .log-ok { color: #52d6a8; }
     .log-err { color: #ff4757; }
     .log-warn { color: #eab308; }
-
-    /* Anonymous ID display */
-    .anon-bar {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      background: #0d1320;
-      border: 1px dashed #1e2d42;
-      border-radius: 6px;
-      padding: 0.6rem 1rem;
-      margin-bottom: 2rem;
-      font-size: 0.72rem;
-    }
-
-    .anon-bar label { color: #546e8a; white-space: nowrap; }
-    .anon-bar code { color: #eab308; word-break: break-all; }
-    .copy-btn {
-      background: none;
-      border: 1px solid #1e2d42;
-      color: #546e8a;
-      padding: 0.3rem 0.6rem;
-      border-radius: 3px;
-      font-family: inherit;
-      font-size: 0.65rem;
-      cursor: pointer;
-      margin-left: auto;
-      white-space: nowrap;
-    }
-    .copy-btn:hover { border-color: #52d6a8; color: #52d6a8; }
   </style>
 </head>
 <body>
@@ -283,18 +215,11 @@
   <h1>CDP Tracking Plan — QA Test Harness</h1>
   <p class="subtitle">Fire Segment events and use the anonymousId in your QA script</p>
 
-  <!-- Write Key Config -->
-  <div class="config-bar">
-    <div class="status-dot" id="statusDot"></div>
-    <label>Segment Write Key</label>
-    <input type="text" id="writeKey" placeholder="paste your source write key here">
-    <button onclick="initSegment()">Connect</button>
-  </div>
-
   <!-- Anonymous ID -->
-  <div class="anon-bar" id="anonBar" style="display:none;">
+  <div class="anon-bar">
+    <div class="status-dot" id="statusDot"></div>
     <label>anonymousId →</label>
-    <code id="anonId">—</code>
+    <code id="anonId">connecting...</code>
     <button class="copy-btn" onclick="copyAnonId()">Copy</button>
   </div>
 
@@ -391,54 +316,39 @@
     <div id="log"></div>
   </div>
 
+  <!-- Segment analytics.js — auto-loads with hardcoded write key -->
+  <script>
+    !function(){var i="analytics",analytics=window[i]=window[i]||[];if(!analytics.initialize)if(analytics.invoked)window.console&&console.error&&console.error("Segment snippet included twice.");else{analytics.invoked=!0;analytics.methods=["trackSubmit","trackClick","trackLink","trackForm","pageview","identify","reset","group","track","ready","alias","debug","page","screen","once","off","on","addSourceMiddleware","addIntegrationMiddleware","setAnonymousId","addDestinationMiddleware","registerPlugin"];analytics.factory=function(e){return function(){if(window[i].initialized)return window[i][e].apply(window[i],arguments);var n=Array.prototype.slice.call(arguments);if(["track","screen","alias","group","page","identify"].indexOf(e)>-1){var c=document.querySelector("link[rel='canonical']");n.push({__t:"bpc",c:c&&c.getAttribute("href")||void 0,p:location.pathname,u:location.href,s:location.search,t:document.title,r:document.referrer})}n.unshift(e);analytics.push(n);return analytics}};for(var n=0;n<analytics.methods.length;n++){var key=analytics.methods[n];analytics[key]=analytics.factory(key)}analytics.load=function(key,n){var t=document.createElement("script");t.type="text/javascript";t.async=!0;t.setAttribute("data-global-segment-analytics-key",i);t.src="https://cdn.segment.com/analytics.js/v1/" + key + "/analytics.min.js";var r=document.getElementsByTagName("script")[0];r.parentNode.insertBefore(t,r);analytics._loadOptions=n};analytics._writeKey="ZI06QsHszSjEGIKO6JbG2ulBlibGaz2X";analytics.SNIPPET_VERSION="5.2.1";
+      analytics.load("ZI06QsHszSjEGIKO6JbG2ulBlibGaz2X");
+      analytics.page();
+    }}();
+  </script>
+
   <script>
     // =========================================================
-    // Logging helper
+    // Logging
     // =========================================================
     function log(msg, type) {
-      const el = document.getElementById('log');
-      const ts = new Date().toLocaleTimeString();
-      const cls = type === 'ok' ? 'log-ok' : type === 'err' ? 'log-err' : type === 'warn' ? 'log-warn' : '';
+      var el = document.getElementById('log');
+      var ts = new Date().toLocaleTimeString();
+      var cls = type === 'ok' ? 'log-ok' : type === 'err' ? 'log-err' : type === 'warn' ? 'log-warn' : '';
       el.innerHTML = '<div class="log-entry"><span class="log-ts">' + ts + '</span>  <span class="' + cls + '">' + msg + '</span></div>' + el.innerHTML;
     }
 
     function clearLog() { document.getElementById('log').innerHTML = ''; }
 
     // =========================================================
-    // Segment initialization
+    // Auto-connect on ready
     // =========================================================
-    var segmentReady = false;
+    analytics.ready(function() {
+      document.getElementById('statusDot').classList.add('connected');
+      document.getElementById('btnContentClicked').disabled = false;
+      document.getElementById('btnVideoAdStarted').disabled = false;
 
-    function initSegment() {
-      var writeKey = document.getElementById('writeKey').value.trim();
-      if (!writeKey) {
-        log('Write key is empty', 'err');
-        return;
-      }
-
-      log('Loading analytics.js with write key: ' + writeKey.substring(0, 8) + '...', 'warn');
-
-      // Standard Segment analytics.js snippet
-      !function(){var i="analytics",analytics=window[i]=window[i]||[];if(!analytics.initialize)if(analytics.invoked)window.console&&console.error&&console.error("Segment snippet included twice.");else{analytics.invoked=!0;analytics.methods=["trackSubmit","trackClick","trackLink","trackForm","pageview","identify","reset","group","track","ready","alias","debug","page","screen","once","off","on","addSourceMiddleware","addIntegrationMiddleware","setAnonymousId","addDestinationMiddleware","registerPlugin"];analytics.factory=function(e){return function(){if(window[i].initialized)return window[i][e].apply(window[i],arguments);var n=Array.prototype.slice.call(arguments);if(["track","screen","alias","group","page","identify"].indexOf(e)>-1){var c=document.querySelector("link[rel='canonical']");n.push({__t:"bpc",c:c&&c.getAttribute("href")||void 0,p:location.pathname,u:location.href,s:location.search,t:document.title,r:document.referrer})}n.unshift(e);analytics.push(n);return analytics}};for(var n=0;n<analytics.methods.length;n++){var key=analytics.methods[n];analytics[key]=analytics.factory(key)}analytics.load=function(key,n){var t=document.createElement("script");t.type="text/javascript";t.async=!0;t.setAttribute("data-global-segment-analytics-key",i);t.src="https://cdn.segment.com/analytics.js/v1/" + key + "/analytics.min.js";var r=document.getElementsByTagName("script")[0];r.parentNode.insertBefore(t,r);analytics._loadOptions=n};analytics._writeKey=writeKey;analytics.SNIPPET_VERSION="5.2.1";
-        analytics.load(writeKey);
-        analytics.page();
-      }}();
-
-      // Wait for ready
-      analytics.ready(function() {
-        segmentReady = true;
-        document.getElementById('statusDot').classList.add('connected');
-        document.getElementById('btnContentClicked').disabled = false;
-        document.getElementById('btnVideoAdStarted').disabled = false;
-
-        // Show anonymousId
-        var anonId = analytics.user().anonymousId();
-        document.getElementById('anonId').textContent = anonId;
-        document.getElementById('anonBar').style.display = 'flex';
-
-        log('Connected — anonymousId: ' + anonId, 'ok');
-      });
-    }
+      var anonId = analytics.user().anonymousId();
+      document.getElementById('anonId').textContent = anonId;
+      log('Connected — anonymousId: ' + anonId, 'ok');
+    });
 
     function copyAnonId() {
       var text = document.getElementById('anonId').textContent;
@@ -451,8 +361,6 @@
     // Event: Content Clicked
     // =========================================================
     function fireContentClicked() {
-      if (!segmentReady) { log('Segment not connected', 'err'); return; }
-
       var props = {
         content_id:      'article_12345',
         content_title:   'How to Use CDP',
@@ -469,8 +377,6 @@
     // Event: Video Ad Started
     // =========================================================
     function fireVideoAdStarted() {
-      if (!segmentReady) { log('Segment not connected', 'err'); return; }
-
       var props = {
         ad_id:                'ad_98765',
         ad_title:             'Summer Sale Promo',
