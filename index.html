@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CDP Tracking Plan — QA Test Page</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'SF Mono', 'Fira Code', 'Courier New', monospace;
+      background: #0a0e17;
+      color: #c8d6e5;
+      min-height: 100vh;
+      padding: 2rem;
+    }
+
+    h1 {
+      font-size: 1.1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: #52d6a8;
+      margin-bottom: 0.25rem;
+    }
+
+    .subtitle {
+      font-size: 0.75rem;
+      color: #546e8a;
+      margin-bottom: 2.5rem;
+      letter-spacing: 0.05em;
+    }
+
+    /* Write key input */
+    .config-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: #111827;
+      border: 1px solid #1e2d42;
+      border-radius: 6px;
+      padding: 0.75rem 1rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .config-bar label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #546e8a;
+      white-space: nowrap;
+    }
+
+    .config-bar input {
+      flex: 1;
+      min-width: 200px;
+      background: #0a0e17;
+      border: 1px solid #1e2d42;
+      border-radius: 4px;
+      padding: 0.5rem 0.75rem;
+      color: #52d6a8;
+      font-family: inherit;
+      font-size: 0.8rem;
+    }
+
+    .config-bar input:focus { outline: none; border-color: #52d6a8; }
+
+    .config-bar button {
+      background: #52d6a8;
+      color: #0a0e17;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .config-bar button:hover { opacity: 0.85; }
+
+    .status-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #ff4757;
+      transition: background 0.3s;
+    }
+
+    .status-dot.connected { background: #52d6a8; }
+
+    /* Event cards */
+    .event-section {
+      background: #111827;
+      border: 1px solid #1e2d42;
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .event-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+    }
+
+    .event-name {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #f1f5f9;
+      letter-spacing: 0.02em;
+    }
+
+    .event-name span {
+      display: inline-block;
+      background: #1e2d42;
+      color: #52d6a8;
+      font-size: 0.6rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 3px;
+      margin-left: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      vertical-align: middle;
+    }
+
+    .props-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (max-width: 600px) { .props-grid { grid-template-columns: 1fr; } }
+
+    .prop-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: #0a0e17;
+      border: 1px solid #1a2436;
+      border-radius: 4px;
+      padding: 0.45rem 0.65rem;
+      font-size: 0.75rem;
+    }
+
+    .prop-key {
+      color: #7c93b0;
+      white-space: nowrap;
+    }
+
+    .prop-key::after { content: ':'; }
+
+    .prop-val {
+      color: #eab308;
+      word-break: break-all;
+    }
+
+    .prop-type {
+      margin-left: auto;
+      font-size: 0.6rem;
+      color: #3b5068;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .fire-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: transparent;
+      border: 1px solid #52d6a8;
+      color: #52d6a8;
+      padding: 0.55rem 1.25rem;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .fire-btn:hover {
+      background: #52d6a8;
+      color: #0a0e17;
+    }
+
+    .fire-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .fire-btn:disabled:hover {
+      background: transparent;
+      color: #52d6a8;
+    }
+
+    /* Log console */
+    .log-section {
+      background: #111827;
+      border: 1px solid #1e2d42;
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+    }
+
+    .log-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+    }
+
+    .log-header h2 {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #546e8a;
+    }
+
+    .log-clear {
+      background: none;
+      border: none;
+      color: #546e8a;
+      font-family: inherit;
+      font-size: 0.65rem;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .log-clear:hover { color: #ff4757; }
+
+    #log {
+      max-height: 220px;
+      overflow-y: auto;
+      font-size: 0.72rem;
+      line-height: 1.7;
+    }
+
+    .log-entry { padding: 0.1rem 0; border-bottom: 1px solid #0f1623; }
+    .log-ts { color: #3b5068; }
+    .log-ok { color: #52d6a8; }
+    .log-err { color: #ff4757; }
+    .log-warn { color: #eab308; }
+
+    /* Anonymous ID display */
+    .anon-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: #0d1320;
+      border: 1px dashed #1e2d42;
+      border-radius: 6px;
+      padding: 0.6rem 1rem;
+      margin-bottom: 2rem;
+      font-size: 0.72rem;
+    }
+
+    .anon-bar label { color: #546e8a; white-space: nowrap; }
+    .anon-bar code { color: #eab308; word-break: break-all; }
+    .copy-btn {
+      background: none;
+      border: 1px solid #1e2d42;
+      color: #546e8a;
+      padding: 0.3rem 0.6rem;
+      border-radius: 3px;
+      font-family: inherit;
+      font-size: 0.65rem;
+      cursor: pointer;
+      margin-left: auto;
+      white-space: nowrap;
+    }
+    .copy-btn:hover { border-color: #52d6a8; color: #52d6a8; }
+  </style>
+</head>
+<body>
+
+  <h1>CDP Tracking Plan — QA Test Harness</h1>
+  <p class="subtitle">Fire Segment events and use the anonymousId in your QA script</p>
+
+  <!-- Write Key Config -->
+  <div class="config-bar">
+    <div class="status-dot" id="statusDot"></div>
+    <label>Segment Write Key</label>
+    <input type="text" id="writeKey" placeholder="paste your source write key here">
+    <button onclick="initSegment()">Connect</button>
+  </div>
+
+  <!-- Anonymous ID -->
+  <div class="anon-bar" id="anonBar" style="display:none;">
+    <label>anonymousId →</label>
+    <code id="anonId">—</code>
+    <button class="copy-btn" onclick="copyAnonId()">Copy</button>
+  </div>
+
+  <!-- Event 1: Content Clicked -->
+  <div class="event-section">
+    <div class="event-header">
+      <div class="event-name">Content Clicked <span>track</span></div>
+    </div>
+    <div class="props-grid">
+      <div class="prop-row">
+        <span class="prop-key">content_id</span>
+        <span class="prop-val">article_12345</span>
+        <span class="prop-type">string</span>
+      </div>
+      <div class="prop-row">
+        <span class="prop-key">content_title</span>
+        <span class="prop-val">How to Use CDP</span>
+        <span class="prop-type">string</span>
+      </div>
+      <div class="prop-row">
+        <span class="prop-key">content_type</span>
+        <span class="prop-val">article</span>
+        <span class="prop-type">enum</span>
+      </div>
+      <div class="prop-row">
+        <span class="prop-key">page_url</span>
+        <span class="prop-val">https://example.com/blog/cdp-guide</span>
+        <span class="prop-type">string</span>
+      </div>
+      <div class="prop-row">
+        <span class="prop-key">referral_source</span>
+        <span class="prop-val">homepage_banner</span>
+        <span class="prop-type">string</span>
+      </div>
+    </div>
+    <button class="fire-btn" id="btnContentClicked" disabled onclick="fireContentClicked()">
+      ▶ Fire Event
+    </button>
+  </div>
+
+  <!-- Event 2: Video Ad Started -->
+  <div class="event-section">
+    <div class="event-header">
+      <div class="event-name">Video Ad Started <span>track</span></div>
+    </div>
+    <div class="props-grid">
+      <div class="prop-row">
+        <span class="prop-key">ad_id</span>
+        <span class="prop-val">ad_98765</span>
+        <span class="prop-type">string</span>
+      </div>
+      <div class="prop-row">
+        <span class="prop-key">ad_title</span>
+        <span class="prop-val">Summer Sale Promo</span>
+        <span class="prop-type">string</span>
+      </div>
+      <div class="prop-row">
+        <span class="prop-key">ad_duration_seconds</span>
+        <span class="prop-val">30</span>
+        <span class="prop-type">number</span>
+      </div>
+      <div class="prop-row">
+        <span class="prop-key">is_direct_play</span>
+        <span class="prop-val">true</span>
+        <span class="prop-type">boolean</span>
+      </div>
+      <div class="prop-row">
+        <span class="prop-key">device_type</span>
+        <span class="prop-val">desktop</span>
+        <span class="prop-type">enum</span>
+      </div>
+      <div class="prop-row">
+        <span class="prop-key">player_position</span>
+        <span class="prop-val">pre-roll</span>
+        <span class="prop-type">enum</span>
+      </div>
+      <div class="prop-row">
+        <span class="prop-key">ad_network</span>
+        <span class="prop-val">google_ads</span>
+        <span class="prop-type">string</span>
+      </div>
+    </div>
+    <button class="fire-btn" id="btnVideoAdStarted" disabled onclick="fireVideoAdStarted()">
+      ▶ Fire Event
+    </button>
+  </div>
+
+  <!-- Event Log -->
+  <div class="log-section">
+    <div class="log-header">
+      <h2>Event Log</h2>
+      <button class="log-clear" onclick="clearLog()">Clear</button>
+    </div>
+    <div id="log"></div>
+  </div>
+
+  <script>
+    // =========================================================
+    // Logging helper
+    // =========================================================
+    function log(msg, type) {
+      const el = document.getElementById('log');
+      const ts = new Date().toLocaleTimeString();
+      const cls = type === 'ok' ? 'log-ok' : type === 'err' ? 'log-err' : type === 'warn' ? 'log-warn' : '';
+      el.innerHTML = '<div class="log-entry"><span class="log-ts">' + ts + '</span>  <span class="' + cls + '">' + msg + '</span></div>' + el.innerHTML;
+    }
+
+    function clearLog() { document.getElementById('log').innerHTML = ''; }
+
+    // =========================================================
+    // Segment initialization
+    // =========================================================
+    var segmentReady = false;
+
+    function initSegment() {
+      var writeKey = document.getElementById('writeKey').value.trim();
+      if (!writeKey) {
+        log('Write key is empty', 'err');
+        return;
+      }
+
+      log('Loading analytics.js with write key: ' + writeKey.substring(0, 8) + '...', 'warn');
+
+      // Standard Segment analytics.js snippet
+      !function(){var i="analytics",analytics=window[i]=window[i]||[];if(!analytics.initialize)if(analytics.invoked)window.console&&console.error&&console.error("Segment snippet included twice.");else{analytics.invoked=!0;analytics.methods=["trackSubmit","trackClick","trackLink","trackForm","pageview","identify","reset","group","track","ready","alias","debug","page","screen","once","off","on","addSourceMiddleware","addIntegrationMiddleware","setAnonymousId","addDestinationMiddleware","registerPlugin"];analytics.factory=function(e){return function(){if(window[i].initialized)return window[i][e].apply(window[i],arguments);var n=Array.prototype.slice.call(arguments);if(["track","screen","alias","group","page","identify"].indexOf(e)>-1){var c=document.querySelector("link[rel='canonical']");n.push({__t:"bpc",c:c&&c.getAttribute("href")||void 0,p:location.pathname,u:location.href,s:location.search,t:document.title,r:document.referrer})}n.unshift(e);analytics.push(n);return analytics}};for(var n=0;n<analytics.methods.length;n++){var key=analytics.methods[n];analytics[key]=analytics.factory(key)}analytics.load=function(key,n){var t=document.createElement("script");t.type="text/javascript";t.async=!0;t.setAttribute("data-global-segment-analytics-key",i);t.src="https://cdn.segment.com/analytics.js/v1/" + key + "/analytics.min.js";var r=document.getElementsByTagName("script")[0];r.parentNode.insertBefore(t,r);analytics._loadOptions=n};analytics._writeKey=writeKey;analytics.SNIPPET_VERSION="5.2.1";
+        analytics.load(writeKey);
+        analytics.page();
+      }}();
+
+      // Wait for ready
+      analytics.ready(function() {
+        segmentReady = true;
+        document.getElementById('statusDot').classList.add('connected');
+        document.getElementById('btnContentClicked').disabled = false;
+        document.getElementById('btnVideoAdStarted').disabled = false;
+
+        // Show anonymousId
+        var anonId = analytics.user().anonymousId();
+        document.getElementById('anonId').textContent = anonId;
+        document.getElementById('anonBar').style.display = 'flex';
+
+        log('Connected — anonymousId: ' + anonId, 'ok');
+      });
+    }
+
+    function copyAnonId() {
+      var text = document.getElementById('anonId').textContent;
+      navigator.clipboard.writeText(text).then(function() {
+        log('Copied anonymousId to clipboard', 'ok');
+      });
+    }
+
+    // =========================================================
+    // Event: Content Clicked
+    // =========================================================
+    function fireContentClicked() {
+      if (!segmentReady) { log('Segment not connected', 'err'); return; }
+
+      var props = {
+        content_id:      'article_12345',
+        content_title:   'How to Use CDP',
+        content_type:    'article',
+        page_url:        'https://example.com/blog/cdp-guide',
+        referral_source: 'homepage_banner'
+      };
+
+      analytics.track('Content Clicked', props);
+      log('Fired → Content Clicked  ' + JSON.stringify(props), 'ok');
+    }
+
+    // =========================================================
+    // Event: Video Ad Started
+    // =========================================================
+    function fireVideoAdStarted() {
+      if (!segmentReady) { log('Segment not connected', 'err'); return; }
+
+      var props = {
+        ad_id:                'ad_98765',
+        ad_title:             'Summer Sale Promo',
+        ad_duration_seconds:  30,
+        is_direct_play:       true,
+        device_type:          'desktop',
+        player_position:      'pre-roll',
+        ad_network:           'google_ads'
+      };
+
+      analytics.track('Video Ad Started', props);
+      log('Fired → Video Ad Started  ' + JSON.stringify(props), 'ok');
+    }
+  </script>
+
+</body>
+</html>
