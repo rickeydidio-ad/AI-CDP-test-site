@@ -71,6 +71,17 @@
 
     .copy-btn:hover { border-color: #52d6a8; color: #52d6a8; }
 
+    /* Section labels */
+    .section-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #3b5068;
+      margin-bottom: 0.75rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid #1a2436;
+    }
+
     /* Event cards */
     .event-section {
       background: #111827;
@@ -161,6 +172,75 @@
     .fire-btn:disabled { opacity: 0.3; cursor: not-allowed; }
     .fire-btn:disabled:hover { background: transparent; color: #52d6a8; }
 
+    /* Custom event builder */
+    .builder {
+      background: #111827;
+      border: 1px solid #1e2d42;
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .builder-row {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+      align-items: center;
+    }
+
+    .builder input, .builder select {
+      background: #0a0e17;
+      border: 1px solid #1e2d42;
+      border-radius: 4px;
+      padding: 0.5rem 0.65rem;
+      color: #c8d6e5;
+      font-family: inherit;
+      font-size: 0.78rem;
+    }
+
+    .builder input:focus, .builder select:focus {
+      outline: none;
+      border-color: #52d6a8;
+    }
+
+    .builder input::placeholder { color: #2d3f56; }
+
+    .builder input.event-input {
+      flex: 1;
+      color: #f1f5f9;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .builder input.prop-key-input { width: 180px; }
+    .builder input.prop-val-input { flex: 1; }
+    .builder select.prop-type-select { width: 100px; color: #7c93b0; }
+
+    .btn-sm {
+      background: none;
+      border: 1px solid #1e2d42;
+      color: #546e8a;
+      padding: 0.4rem 0.6rem;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 0.68rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .btn-sm:hover { border-color: #52d6a8; color: #52d6a8; }
+    .btn-sm.danger:hover { border-color: #ff4757; color: #ff4757; }
+
+    .prop-list { margin-bottom: 1rem; }
+
+    .builder-actions {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
     /* Log console */
     .log-section {
       background: #111827;
@@ -208,6 +288,12 @@
     .log-ok { color: #52d6a8; }
     .log-err { color: #ff4757; }
     .log-warn { color: #eab308; }
+
+    hr.divider {
+      border: none;
+      border-top: 1px solid #1a2436;
+      margin: 2rem 0 1.5rem;
+    }
   </style>
 </head>
 <body>
@@ -223,41 +309,48 @@
     <button class="copy-btn" onclick="copyAnonId()">Copy</button>
   </div>
 
+  <!-- ============================================ -->
+  <!-- CUSTOM EVENT BUILDER -->
+  <!-- ============================================ -->
+  <div class="section-label">Custom Event Builder</div>
+
+  <div class="builder" id="builder">
+    <div class="builder-row">
+      <input type="text" class="event-input" id="customEventName" placeholder="Event Name (e.g. Order Completed)">
+    </div>
+
+    <div class="prop-list" id="propList">
+      <!-- property rows injected here -->
+    </div>
+
+    <div class="builder-actions">
+      <button class="btn-sm" onclick="addPropRow()">+ Add Property</button>
+      <button class="fire-btn" id="btnCustom" disabled onclick="fireCustomEvent()" style="margin-left:auto;">
+        ▶ Fire Custom Event
+      </button>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ============================================ -->
+  <!-- PRESET EVENTS -->
+  <!-- ============================================ -->
+  <div class="section-label">Preset Events</div>
+
   <!-- Event 1: Content Clicked -->
   <div class="event-section">
     <div class="event-header">
       <div class="event-name">Content Clicked <span>track</span></div>
     </div>
     <div class="props-grid">
-      <div class="prop-row">
-        <span class="prop-key">content_id</span>
-        <span class="prop-val">article_12345</span>
-        <span class="prop-type">string</span>
-      </div>
-      <div class="prop-row">
-        <span class="prop-key">content_title</span>
-        <span class="prop-val">How to Use CDP</span>
-        <span class="prop-type">string</span>
-      </div>
-      <div class="prop-row">
-        <span class="prop-key">content_type</span>
-        <span class="prop-val">article</span>
-        <span class="prop-type">enum</span>
-      </div>
-      <div class="prop-row">
-        <span class="prop-key">page_url</span>
-        <span class="prop-val">https://example.com/blog/cdp-guide</span>
-        <span class="prop-type">string</span>
-      </div>
-      <div class="prop-row">
-        <span class="prop-key">referral_source</span>
-        <span class="prop-val">homepage_banner</span>
-        <span class="prop-type">string</span>
-      </div>
+      <div class="prop-row"><span class="prop-key">content_id</span><span class="prop-val">article_12345</span><span class="prop-type">string</span></div>
+      <div class="prop-row"><span class="prop-key">content_title</span><span class="prop-val">How to Use CDP</span><span class="prop-type">string</span></div>
+      <div class="prop-row"><span class="prop-key">content_type</span><span class="prop-val">article</span><span class="prop-type">enum</span></div>
+      <div class="prop-row"><span class="prop-key">page_url</span><span class="prop-val">https://example.com/blog/cdp-guide</span><span class="prop-type">string</span></div>
+      <div class="prop-row"><span class="prop-key">referral_source</span><span class="prop-val">homepage_banner</span><span class="prop-type">string</span></div>
     </div>
-    <button class="fire-btn" id="btnContentClicked" disabled onclick="fireContentClicked()">
-      ▶ Fire Event
-    </button>
+    <button class="fire-btn" id="btnContentClicked" disabled onclick="fireContentClicked()">▶ Fire Event</button>
   </div>
 
   <!-- Event 2: Video Ad Started -->
@@ -266,45 +359,15 @@
       <div class="event-name">Video Ad Started <span>track</span></div>
     </div>
     <div class="props-grid">
-      <div class="prop-row">
-        <span class="prop-key">ad_id</span>
-        <span class="prop-val">ad_98765</span>
-        <span class="prop-type">string</span>
-      </div>
-      <div class="prop-row">
-        <span class="prop-key">ad_title</span>
-        <span class="prop-val">Summer Sale Promo</span>
-        <span class="prop-type">string</span>
-      </div>
-      <div class="prop-row">
-        <span class="prop-key">ad_duration_seconds</span>
-        <span class="prop-val">30</span>
-        <span class="prop-type">number</span>
-      </div>
-      <div class="prop-row">
-        <span class="prop-key">is_direct_play</span>
-        <span class="prop-val">true</span>
-        <span class="prop-type">boolean</span>
-      </div>
-      <div class="prop-row">
-        <span class="prop-key">device_type</span>
-        <span class="prop-val">desktop</span>
-        <span class="prop-type">enum</span>
-      </div>
-      <div class="prop-row">
-        <span class="prop-key">player_position</span>
-        <span class="prop-val">pre-roll</span>
-        <span class="prop-type">enum</span>
-      </div>
-      <div class="prop-row">
-        <span class="prop-key">ad_network</span>
-        <span class="prop-val">google_ads</span>
-        <span class="prop-type">string</span>
-      </div>
+      <div class="prop-row"><span class="prop-key">ad_id</span><span class="prop-val">ad_98765</span><span class="prop-type">string</span></div>
+      <div class="prop-row"><span class="prop-key">ad_title</span><span class="prop-val">Summer Sale Promo</span><span class="prop-type">string</span></div>
+      <div class="prop-row"><span class="prop-key">ad_duration_seconds</span><span class="prop-val">30</span><span class="prop-type">number</span></div>
+      <div class="prop-row"><span class="prop-key">is_direct_play</span><span class="prop-val">true</span><span class="prop-type">boolean</span></div>
+      <div class="prop-row"><span class="prop-key">device_type</span><span class="prop-val">desktop</span><span class="prop-type">enum</span></div>
+      <div class="prop-row"><span class="prop-key">player_position</span><span class="prop-val">pre-roll</span><span class="prop-type">enum</span></div>
+      <div class="prop-row"><span class="prop-key">ad_network</span><span class="prop-val">google_ads</span><span class="prop-type">string</span></div>
     </div>
-    <button class="fire-btn" id="btnVideoAdStarted" disabled onclick="fireVideoAdStarted()">
-      ▶ Fire Event
-    </button>
+    <button class="fire-btn" id="btnVideoAdStarted" disabled onclick="fireVideoAdStarted()">▶ Fire Event</button>
   </div>
 
   <!-- Event Log -->
@@ -316,7 +379,7 @@
     <div id="log"></div>
   </div>
 
-  <!-- Segment analytics.js — auto-loads with hardcoded write key -->
+  <!-- Segment analytics.js — auto-loads -->
   <script>
     !function(){var i="analytics",analytics=window[i]=window[i]||[];if(!analytics.initialize)if(analytics.invoked)window.console&&console.error&&console.error("Segment snippet included twice.");else{analytics.invoked=!0;analytics.methods=["trackSubmit","trackClick","trackLink","trackForm","pageview","identify","reset","group","track","ready","alias","debug","page","screen","once","off","on","addSourceMiddleware","addIntegrationMiddleware","setAnonymousId","addDestinationMiddleware","registerPlugin"];analytics.factory=function(e){return function(){if(window[i].initialized)return window[i][e].apply(window[i],arguments);var n=Array.prototype.slice.call(arguments);if(["track","screen","alias","group","page","identify"].indexOf(e)>-1){var c=document.querySelector("link[rel='canonical']");n.push({__t:"bpc",c:c&&c.getAttribute("href")||void 0,p:location.pathname,u:location.href,s:location.search,t:document.title,r:document.referrer})}n.unshift(e);analytics.push(n);return analytics}};for(var n=0;n<analytics.methods.length;n++){var key=analytics.methods[n];analytics[key]=analytics.factory(key)}analytics.load=function(key,n){var t=document.createElement("script");t.type="text/javascript";t.async=!0;t.setAttribute("data-global-segment-analytics-key",i);t.src="https://cdn.segment.com/analytics.js/v1/" + key + "/analytics.min.js";var r=document.getElementsByTagName("script")[0];r.parentNode.insertBefore(t,r);analytics._loadOptions=n};analytics._writeKey="ZI06QsHszSjEGIKO6JbG2ulBlibGaz2X";analytics.SNIPPET_VERSION="5.2.1";
       analytics.load("ZI06QsHszSjEGIKO6JbG2ulBlibGaz2X");
@@ -338,12 +401,13 @@
     function clearLog() { document.getElementById('log').innerHTML = ''; }
 
     // =========================================================
-    // Auto-connect on ready
+    // Auto-connect
     // =========================================================
     analytics.ready(function() {
       document.getElementById('statusDot').classList.add('connected');
       document.getElementById('btnContentClicked').disabled = false;
       document.getElementById('btnVideoAdStarted').disabled = false;
+      document.getElementById('btnCustom').disabled = false;
 
       var anonId = analytics.user().anonymousId();
       document.getElementById('anonId').textContent = anonId;
@@ -358,35 +422,106 @@
     }
 
     // =========================================================
-    // Event: Content Clicked
+    // Custom Event Builder
+    // =========================================================
+    var propCounter = 0;
+
+    function addPropRow(key, val, type) {
+      propCounter++;
+      var id = 'prop-' + propCounter;
+      var container = document.getElementById('propList');
+      var row = document.createElement('div');
+      row.className = 'builder-row';
+      row.id = id;
+      row.innerHTML =
+        '<input type="text" class="prop-key-input" placeholder="property_name" value="' + (key || '') + '">' +
+        '<input type="text" class="prop-val-input" placeholder="value" value="' + (val || '') + '">' +
+        '<select class="prop-type-select">' +
+          '<option value="string"' + (type === 'string' || !type ? ' selected' : '') + '>string</option>' +
+          '<option value="number"' + (type === 'number' ? ' selected' : '') + '>number</option>' +
+          '<option value="boolean"' + (type === 'boolean' ? ' selected' : '') + '>boolean</option>' +
+          '<option value="array"' + (type === 'array' ? ' selected' : '') + '>array</option>' +
+        '</select>' +
+        '<button class="btn-sm danger" onclick="removePropRow(\'' + id + '\')">✕</button>';
+      container.appendChild(row);
+    }
+
+    function removePropRow(id) {
+      var el = document.getElementById(id);
+      if (el) el.remove();
+    }
+
+    // Start with one empty row
+    addPropRow();
+
+    function fireCustomEvent() {
+      var eventName = document.getElementById('customEventName').value.trim();
+      if (!eventName) {
+        log('Enter an event name first', 'err');
+        return;
+      }
+
+      var propRows = document.querySelectorAll('#propList .builder-row');
+      var props = {};
+
+      for (var i = 0; i < propRows.length; i++) {
+        var inputs = propRows[i].querySelectorAll('input');
+        var select = propRows[i].querySelector('select');
+        var k = inputs[0].value.trim();
+        var v = inputs[1].value.trim();
+        var t = select.value;
+
+        if (!k) continue;
+
+        // Cast value to the selected type
+        if (t === 'number') {
+          props[k] = Number(v);
+        } else if (t === 'boolean') {
+          props[k] = (v.toLowerCase() === 'true' || v === '1');
+        } else if (t === 'array') {
+          try {
+            props[k] = JSON.parse(v);
+          } catch(e) {
+            // Fall back: split comma-separated
+            props[k] = v.split(',').map(function(s) { return s.trim(); });
+          }
+        } else {
+          props[k] = v;
+        }
+      }
+
+      analytics.track(eventName, props);
+      log('Fired → ' + eventName + '  ' + JSON.stringify(props), 'ok');
+    }
+
+    // =========================================================
+    // Preset: Content Clicked
     // =========================================================
     function fireContentClicked() {
       var props = {
-        content_id:      'article_12345',
-        content_title:   'How to Use CDP',
-        content_type:    'article',
-        page_url:        'https://example.com/blog/cdp-guide',
+        content_id: 'article_12345',
+        content_title: 'How to Use CDP',
+        content_type: 'article',
+        page_url: 'https://example.com/blog/cdp-guide',
         referral_source: 'homepage_banner'
       };
-
       analytics.track('Content Clicked', props);
       log('Fired → Content Clicked  ' + JSON.stringify(props), 'ok');
     }
 
     // =========================================================
-    // Event: Video Ad Started
+    // Preset: Video Ad Started
     // =========================================================
     function fireVideoAdStarted() {
       var props = {
-        ad_id:                'ad_98765',
-        ad_title:             'Summer Sale Promo',
-        ad_duration_seconds:  30,
-        is_direct_play:       true,
-        device_type:          'desktop',
-        player_position:      'pre-roll',
-        ad_network:           'google_ads'
+        ad_id: 'ad_98765',
+        ad_title: 'Summer Sale Promo',
+        ad_duration_seconds: 30,
+        is_direct_play: true,
+        device_type: 'desktop',
+        player_position: 'pre-roll',
+        ad_network: 'google_ads'
       };
-
       analytics.track('Video Ad Started', props);
       log('Fired → Video Ad Started  ' + JSON.stringify(props), 'ok');
     }
